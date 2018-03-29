@@ -52,3 +52,25 @@ cypher(graph, query)
 ### Making the connexion object easy to use and update 
 
 {R6} provides a way to have an easy to manipulate connexion object.
+
+```
+> # Test the endpoint
+> con$ping()
+[1] 200
+> # Get Neo4J Version
+> con$get_version()
+[1] "3.3.3"
+> # List constaints (if any)
+> con$get_constraints()
+# A tibble: 5 x 3
+  label    type       property_keys
+  <chr>    <chr>      <chr>        
+1 hashtags UNIQUENESS name         
+2 hashtag  UNIQUENESS name         
+3 tweet    UNIQUENESS status_id    
+4 user     UNIQUENESS screen_name  
+5 source   UNIQUENESS name         
+> # Get a vector of labels (if any)
+> con$get_labels()
+[1] "hashtags" "source"   "tweet"    "user"     "Person"   "Movie"    "hashtag" 
+```
