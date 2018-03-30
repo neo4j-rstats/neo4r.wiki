@@ -87,7 +87,7 @@ cypher(graph, query)
 
 You can write your query as such : 
 
-````
+```
 'MATCH p=()-[r:MAINTAINS]->() RETURN p' %>%
   call_api(con, type = "graph") %>%
   extract_nodes() %>%
@@ -113,16 +113,49 @@ You can write your query as such :
 
 ### Thinking 'R-first'
 
-This package was thought to be integrated in the data science worflow, here are some examples : 
+{neo4r} is designed to be "already familiar" to R user — i.e., the package was thought to be seamlessly integrated in your R data science worflow, here are some examples : 
+
 + the pipe we've seen above
+
 + Easy to combine with dplyr/tidyr and ggplot2 
+
++ Results are parsed to dataframe or/and list-columns dataframes: the "heavy lifting" for parsing the API results is done by the package, not by the end user. That way, you can focus on data manipulation instead of creating your own tool to parse the results. 
+
++ `as_nodes` and `as_relationships` allow to send R object directly to Neo4J : 
+
+// Coming soon
+
 + you can work with several other packages like {igraph}, {ggraph}, {tidygraph}...
+
+For example, you can natively turn the results to an igraph object : 
+
+```
+'MATCH p=()-[r:MAINTAINS]->() RETURN p LIMIT 5' %>%
+  call_api(con, type = "graph") %>% 
+  convert_to("igraph") %>%
+  plot()
+```
+
+Or with `{ggraph}` : 
+
+```
+library(ggraph)
+'MATCH p=()-[r:MAINTAINS]->() RETURN p LIMIT 10' %>%
+  call_api(con, type = "graph") %>% 
+  convert_to("igraph") %>%
+  ggraph() + 
+  geom_node_label(aes(label = name, color = group)) +
+  geom_edge_link() + 
+  theme_graph()
+```
 
 ### Making the connexion object easy to use and update 
 
 {R6} provides a way to have an easy to manipulate connexion object.
 
 ```
+con <- neo4j_api$new(url = "http://localhost:7474", 
+                     user = "neo4j", password = "pouetpouet")
 > # Test the endpoint
 > con$ping()
 [1] 200
@@ -143,3 +176,19 @@ This package was thought to be integrated in the data science worflow, here are 
 > con$get_labels()
 [1] "hashtags" "source"   "tweet"    "user"     "Person"   "Movie"    "hashtag" 
 ```
+
+### Read and send cypher 
+
+`read_cypher` reads a cypher file and returns a tibble of all the calls contained in the file
+
+```{r}
+read_cypher("data-raw/create.cypher")
+```
+
+`send_cypher` reads a cypher file, and send it the the API. By default, the stats are returned. 
+
+```{r eval = FALSE}
+send_cypher("data-raw/constraints.cypher", con)
+```
+
+`load_csv` functions sends csv from an url to the Neo4J browser. 
