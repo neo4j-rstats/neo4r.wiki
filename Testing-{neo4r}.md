@@ -1,5 +1,7 @@
 Building software is a hard task, especially one that will be used in a variety of contexts. As much as we tried to make `{neo4r}` robust, there might still be some bugs and weird behaviors when you try to run the package in specific cases that we might not have foreseen. That's why we need your help testing the package to make it better in the future. This page will suggest a scenario for testing the package in your own environment. 
 
+__Please try the dev version from GitHub (in order to not get into bugs that might already have been fixed :) __
+
 The data below are here as an example — please do use your own queries and data so that we can identify potential issues. 
 
 ## Connect 
